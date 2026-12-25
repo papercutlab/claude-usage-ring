@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude: percentage right in the ring (concept)</title>
+<style>
+:root{--bg:#141413;--app:#1f1e1d;--rail:#262624;--up:#30302e;--line:#3d3d3a;--t1:#f0eee6;--t2:#a6a39a;--orange:#d97757;--red:#f08a80;--green:#8bc99a;--ring:#5b9bf8;--track:#4a4a46}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--t1);font:13px/1.45 "Segoe UI",system-ui,sans-serif}
+button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--t1);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:9px 14px;background:var(--rail);border-bottom:1px solid var(--line)}
+.bar b{font-size:13px;margin-right:4px}.bar b i{color:var(--orange);font-style:normal}
+.btn{padding:5px 12px;border-radius:99px;background:var(--up);border:1px solid var(--line);font-size:12px;font-weight:600;white-space:nowrap}
+.btn:hover{background:#3b3b38}.btn.main{background:var(--t1);color:#1f1e1d;border-color:transparent}
+.seg{display:inline-flex;padding:2px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.seg button{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;color:var(--t2);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--up);color:var(--t1)}
+.bar label{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--t2);white-space:nowrap}
+.bar output{color:var(--ring);font-weight:700;min-width:34px;font-variant-numeric:tabular-nums}input[type=range]{width:90px;accent-color:var(--ring)}
+.stage{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 14px}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.vor{color:var(--red);background:rgba(240,138,128,.13);border:1px solid rgba(240,138,128,.35)}
+.nach{color:var(--green);background:rgba(139,201,154,.13);border:1px solid rgba(139,201,154,.35)}
+.chip{padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:600;background:var(--rail);border:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.win{position:relative;flex:1;min-height:400px;display:flex;background:var(--app);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.side{width:220px;flex:none;display:flex;flex-direction:column;background:var(--rail);border-right:1px solid var(--line)}
+.side ul{list-style:none;flex:1;padding:12px 9px}.side li{padding:7px 10px;border-radius:8px;font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side li.neu{color:var(--t1);font-weight:600}.side li.an{background:var(--up);color:var(--t1)}
+.foot{display:flex;align-items:center;gap:9px;min-height:54px;padding:8px 12px;border-top:1px solid var(--line);font-weight:600}
+.foot small{color:var(--t2);font-weight:400;font-size:12px}.av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#129c7a;color:#fff;font-size:12px}
+.pf{margin-left:auto;color:var(--t2)}.u{margin-left:6px;display:inline-flex;align-items:center;gap:6px;padding:4px;border-radius:99px;font-weight:700;font-size:12px;color:var(--ring);font-variant-numeric:tabular-nums}
+.u:hover,.u.hov{filter:brightness(1.25)}.u svg{display:block}
+.chat{flex:1;min-width:0;display:flex;flex-direction:column;padding:16px;gap:12px}
+.ich{align-self:flex-end;max-width:85%;padding:9px 13px;border-radius:13px;background:var(--up);font-size:12.5px}.er{max-width:95%;font-size:12.5px;color:#d6d3c9}.er b{color:var(--orange)}
+.ein{margin-top:auto;padding:11px 14px;border-radius:13px;background:var(--rail);border:1px solid var(--line);color:var(--t2)}
+.pop{position:absolute;left:12px;bottom:62px;width:min(430px,calc(100% - 24px));padding:14px 15px;border-radius:12px;background:var(--up);border:1px solid #55554f;box-shadow:0 14px 34px rgba(0,0,0,.6);opacity:0;visibility:hidden;transform:translateY(6px);transition:.18s;z-index:5;font-size:12.5px}
+.pop.auf{opacity:1;visibility:visible;transform:none}.z{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.balken{height:6px;border-radius:9px;background:var(--track);margin:8px 0 6px;overflow:hidden}.balken i{display:block;height:100%;background:var(--ring);border-radius:9px;transition:width .3s}
+.plan{color:var(--t2)}.alles{font-weight:600;font-size:12px;white-space:nowrap}.wo{margin-top:13px;font-weight:600}.re{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 10px;color:var(--t2);font-variant-numeric:tabular-nums}.pop hr{border:0;border-top:1px solid #55554f;margin:10px 0}
+.sw{width:34px;height:19px;border-radius:19px;background:#66665f;position:relative;flex:none}.sw::after{content:"";position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true]{background:#3f7fe0}.sw[aria-checked=true]::after{left:17px}
+.cur{position:absolute;left:0;top:0;z-index:9;pointer-events:none;opacity:0;transition:opacity .2s;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}.cur.da{opacity:1}
+.rip{position:absolute;z-index:8;width:14px;height:14px;margin:-7px;border-radius:50%;border:2.5px solid var(--red);pointer-events:none;animation:rip .6s forwards}
+@keyframes rip{to{transform:scale(3.4);opacity:0}}
+.tip{position:absolute;z-index:8;padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap;pointer-events:none;animation:tip 1.8s forwards;background:#1b2a20;color:var(--green);border:1px solid var(--green)}
+.tip.r{background:#331f1d;color:var(--red);border-color:var(--red)}@keyframes tip{0%{opacity:0}12%,80%{opacity:1}to{opacity:0;transform:translateY(-8px)}}
+.rein .bar{display:none}
+@media(max-width:760px){.chat{display:none}.side{width:100%;border:0}.win{min-height:320px}}@media(max-width:520px){.stage{grid-template-columns:minmax(0,1fr)}.win{min-height:250px}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <b><i>●</i> <span data-t="titel"></span></b>
+  <button class="btn main" id="play"></button><button class="btn" id="neu" data-t="neustart"></button>
+  <label><span data-t="verbrauch"></span><input type="range" id="pct" min="0" max="100" value="13"><output id="pctOut"></output></label>
+  <button class="btn" id="rein" data-t="aufnahme"></button>
+</header>
+<main class="stage">
+  <section class="col"><div class="head"><span class="pill vor" data-t="vorher"></span><span class="chip" id="zeitL">0.0 s</span><span class="chip" id="klickL"></span><span class="chip" id="schrittL"></span></div><div class="win" id="winL"></div></section>
+  <section class="col"><div class="head"><span class="pill nach" data-t="nachher"></span><span class="chip" id="zeitR">0.0 s</span><span class="chip" id="klickR"></span><span class="chip" id="schrittR"></span></div><div class="win" id="winR"></div></section>
+</main>
+<script>
+const T={en:{titel:'Claude: percentage right in the ring (unofficial concept)',neustart:'↻ Replay',start:'▶ Play',pause:'⏸ Pause',verbrauch:'Usage',aufnahme:'Clean capture (Esc = back)',vorher:'BEFORE · number only after a click',nachher:'AFTER · number always visible',klicks:'Clicks: ',bereit:'How much is left?',s1:'Move to the ring',s2:'Click and read',fertigL:'1 click needed',fertigR:'0 clicks, nothing covered',hover:'Optional: details',tipL:'Click 1: open the ring',tipR:'Visible right away: ',chats:['＋ New chat','Chat 1','Chat 2','Chat 3'],frage:'My code works and I have no idea why.',antwort:'Congratulations! Do not touch anything. Back away from the keyboard slowly.',ein:'Reply …',plan:'Plan usage limits · Ultra',alles:'View all →',woche:'Weekly · all models',genutzt:'%',reset:'Resets Mon, 5:00 AM',schalter:'Show percentage in ring',ring:'Show usage'}};
+const $=q=>document.querySelector(q),alle=q=>[...document.querySelectorAll(q)];
+let pct=13,zahlAn=true,lauf=0,spielt=false,pause=false,klickL=0,zeitL=0;
+const t=k=>T.en[k],zahl=(n,s=1)=>n.toFixed(s);
+const farbe=()=>pct>=90?'#f08a80':pct>=75?'#e8b04a':'#5b9bf8';
+function ring(g,s,mitZahl){const r=(g-s)/2-.5,c=2*Math.PI*r,m=g/2;return `<svg width="${g}" height="${g}" viewBox="0 0 ${g} ${g}" aria-hidden="true"><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="var(--track)" stroke-width="${s}"/>${pct?`<circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="var(--ring)" stroke-width="${s}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct/100)}" transform="rotate(-90 ${m} ${m})"/>`:''}${mitZahl?`<text x="${m}" y="${m+3.6}" text-anchor="middle" font-size="${pct===100?9:10.5}" font-weight="700" fill="var(--ring)">${pct}%</text>`:''}</svg>`}
+function fenster(id,neu){const p=neu?`<hr><div class="z"><span>${t('schalter')}</span><button class="sw" role="switch" aria-checked="${zahlAn}" aria-label="${t('schalter')}"></button></div>`:'';
+$(id).innerHTML=`<aside class="side"><ul>${t('chats').map((c,i)=>`<li class="${i===0?'neu':i===1?'an':''}">${c}</li>`).join('')}</ul><div class="foot"><span class="av">M</span><span>max <small>· Ultra</small></span><svg class="pf" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg><button class="u" aria-label="${t('ring')}"></button></div></aside>
+<div class="chat"><div class="ich">${t('frage')}</div><div class="er"><b>●</b> ${t('antwort')}</div><div class="ein">${t('ein')}</div></div>
+<div class="pop"><div class="z"><span class="plan">${t('plan')}</span><b class="alles">${t('alles')}</b></div><div class="wo">${t('woche')}</div><div class="re"><span>${t('reset')}</span><span class="w"></span></div><div class="balken"><i></i></div>${p}</div>
+<svg class="cur" width="24" height="24" viewBox="0 0 24 24"><path d="M1 1v18.5L5.8 15l3.6 7.5 3.2-1.5L9 13.5h6.8z" fill="#141413" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></svg>`}
+function werte(){document.documentElement.style.setProperty('--ring',farbe());$('#pct').value=pct;$('#pctOut').textContent=pct+'%';alle('.w').forEach(e=>e.textContent=pct+t('genutzt'));alle('.balken i').forEach(e=>e.style.width=pct+'%');
+$('#winL .u').innerHTML=ring(18,2.6);const u=$('#winR .u');u.innerHTML=!zahlAn?ring(18,2.6):ring(34,3,true)}
+function anzeige(){$('#zeitL').textContent=zahl(zeitL)+' s';$('#zeitR').textContent=zahl(0)+' s';$('#klickL').textContent=t('klicks')+klickL;$('#klickR').textContent=t('klicks')+0;$('#play').textContent=spielt&&!pause?t('pause'):t('start')}
+function bauen(){alle('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));fenster('#winL');fenster('#winR',true);$('#schrittL').textContent=t('bereit');$('#schrittR').textContent=t('fertigR');werte();anzeige();
+const popL=$('#winL .pop'),popR=$('#winR .pop');
+$('#winL .u').onclick=()=>{stopp();if(popL.classList.toggle('auf')){klickL++;anzeige()}};
+$('#winR .u').onclick=()=>{stopp();popR.classList.toggle('auf')};
+$('#winR .sw').onclick=e=>{stopp();popR.classList.add('auf');zahlAn=!zahlAn;e.currentTarget.setAttribute('aria-checked',zahlAn);werte()}}
+function stopp(){lauf++;spielt=false;pause=false;alle('.cur').forEach(c=>c.classList.remove('da'));anzeige()}
+// Läuft nur weiter, solange dieser Durchgang aktuell ist; Pause hält die Zeit an.
+const schritt=(ms,id,tu)=>new Promise(ok=>{let e=0,v=performance.now();const f=n=>{if(id!==lauf)return ok(false);if(!pause){e+=Math.min(100,n-v)}v=n;const x=Math.min(1,e/ms);tu&&tu(x,pause?0:1);x>=1?ok(true):requestAnimationFrame(f)};requestAnimationFrame(f)});
+const mitte=(w,z)=>{const a=w.getBoundingClientRect(),b=z.getBoundingClientRect();return[b.left-a.left+b.width/2,b.top-a.top+b.height/2]};
+function setz(w,x,y){const c=w.querySelector('.cur');c._p=[x,y];c.style.transform=`translate(${x}px,${y}px)`}
+function fahr(w,z,ms,id){const [x0,y0]=w.querySelector('.cur')._p,[mx,my]=mitte(w,z),x1=mx+(w.id==='winR'?9:0),y1=my+(w.id==='winR'?9:0);return schritt(ms,id,x=>{const k=x<.5?4*x**3:1-(-2*x+2)**3/2;setz(w,x0+(x1-x0)*k,y0+(y1-y0)*k)})}
+function tip(w,text,rot){const [x,y]=mitte(w,w.querySelector('.u')),e=document.createElement('div');e.className='tip'+(rot?' r':'');e.textContent=text;w.append(e);e.style.left=Math.max(8,Math.min(x+20,w.clientWidth-e.offsetWidth-8))+'px';e.style.top=y-14+'px';setTimeout(()=>e.remove(),1800)}
+async function links(id){const w=$('#winL'),u=w.querySelector('.u'),start=performance.now();let uhr=true,letzte=start;w.querySelector('.cur').classList.add('da');
+const tick=n=>{if(id!==lauf||!uhr)return;if(!pause)zeitL+=Math.min(100,n-letzte)/1000;letzte=n;$('#zeitL').textContent=zahl(zeitL)+' s';requestAnimationFrame(tick)};requestAnimationFrame(tick);
+$('#schrittL').textContent=t('s1');if(!await fahr(w,u,900,id))return;u.classList.add('hov');if(!await schritt(150,id))return;$('#schrittL').textContent=t('s2');
+const [x,y]=mitte(w,u),r=document.createElement('div');r.className='rip';r.style.left=x+'px';r.style.top=y+'px';w.append(r);setTimeout(()=>r.remove(),650);klickL=1;anzeige();tip(w,t('tipL'),true);w.querySelector('.pop').classList.add('auf');
+if(!await schritt(850,id))return;uhr=false;$('#schrittL').textContent=t('fertigL');await schritt(2600,id)}
+async function rechts(id){const w=$('#winR'),u=w.querySelector('.u');tip(w,t('tipR')+pct+t('genutzt'));$('#schrittR').textContent=t('fertigR');if(!await schritt(2300,id))return;w.querySelector('.cur').classList.add('da');$('#schrittR').textContent=t('hover');if(!await fahr(w,u,800,id))return;u.classList.add('hov');w.querySelector('.pop').classList.add('auf');if(!await schritt(1700,id))return;$('#schrittR').textContent=t('fertigR')}
+async function demo(){const id=++lauf;spielt=true;pause=false;zahlAn=true;do{klickL=0;zeitL=0;bauen();alle('.win').forEach(w=>setz(w,w.clientWidth*.72,w.clientHeight*.4));if(!await schritt(500,id))return;await Promise.all([links(id),rechts(id)]);if(!await schritt(1200,id))return}while(id===lauf)}
+$('#play').onclick=()=>{if(!spielt)demo();else{pause=!pause;anzeige()}};$('#neu').onclick=demo;
+$('#pct').oninput=e=>{pct=+e.target.value;werte()};
+$('#rein').onclick=()=>document.body.classList.add('rein');addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('rein')});
+bauen();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)demo();
+</script>
+</body>
+</html>
